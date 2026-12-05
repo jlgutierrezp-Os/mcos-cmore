@@ -33,3 +33,5 @@ jobs:
         env:
           PYTHONPATH: .
         run: python -m unittest discover -s tests -v
+      - name: Portable CP-OIPC verification (no Wolfram)
+        run: python experiments/oipc_cp001b_native_adapter/verify_cp06_portable.py experiments/oipc_cp001b_math_adversarial/corpus.json --receipt "$RUNNER_TEMP/cp-oipc-001b-07b-portable-receipt.json"
