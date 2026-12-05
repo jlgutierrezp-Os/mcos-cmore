@@ -134,6 +134,8 @@ class ANSCoNativeAdapter:
                     "request_digest": digest,
                     "idempotency_key": request["idempotency_key"],
                     "operation": operation,
+                    "input_retention": "digest_only",
+                    "canonicalization": "NFC+Unicode_White_Space_trim" if operation == "normalize_name" else "exact_integer_factorial",
                 },
             ).to_dict()
             self.store.add_node(obj)
