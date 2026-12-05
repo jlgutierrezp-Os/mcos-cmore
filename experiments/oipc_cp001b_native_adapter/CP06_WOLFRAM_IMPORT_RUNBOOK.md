@@ -1,21 +1,49 @@
-# CP-OIPC-001B-06 — local Wolfram import verification runbook
+# CP-OIPC-001B — local verification runbook
 
-Status: prepared, NOT EXECUTED. This is a local operator procedure; no Wolfram runtime is invoked by GitHub Actions in CP05.
+Status: CP07B portable verifier implemented; CP06 native Wolfram procedure retained separately.
 
-## Preconditions
-- Checkout the MCOS CP05 branch containing this runbook and script.
-- Confirm the CP04 corpus Git blob is `04fe8c46d9088e105d829bf33b51f3be8024eb2f`.
-- Use Wolfram Language 15.0.1 for comparable execution; record the exact version string.
-- Run from a local checkout. Do not substitute mirrored literals for a filesystem Import.
+## A. Portable local verification (no Wolframscript)
 
-## Procedure
-1. Save `wolfram_local_import.wls` beside the corpus, or pass the absolute path to the corpus.
-2. Execute:
-   `wolframscript -file wolfram_local_import.wls /absolute/path/to/corpus.json /absolute/path/to/cp06-import-receipt.json`
-3. Preserve stdout, stderr, exit code, Wolfram version, exact source commit, corpus path, and receipt.
-4. The script verifies the Git blob SHA-1, RawJSON import, schema version, campaign ID, required top-level fields, case collection types, case-entry objects, non-empty unique test IDs, and exact case counts (14 name / 10 factorial).
-5. Accept only a zero exit code and receipt with `status=PASS`, `import_mode=RawJSON`, exact `corpus_git_blob_sha`, `schema_version=1.0.0`, `campaign_id=CP-OIPC-001B-MATH-ADVERSARIAL-03`, counts 14/10, `unique_case_ids=true`, UTC timestamp, and recorded Wolfram version.
-6. If import, hash, schema, identity, uniqueness, count, or runtime execution differs, preserve the failure receipt and do not promote.
+Requirements: Python 3.10+ and Git for source provenance. No third-party Python packages, Wolfram installation, shell script, network connection or credentials are required.
 
-## Acceptance boundary
-This confirms local file import and corpus structural access only. It does not establish full Unicode conformance, ANSCo–MCOS runtime connectivity, production readiness, or formal proof. CP06 remains separate from CP05.
+From the MCOS repository root:
+
+\`\`\`bash
+python experiments/oipc_cp001b_native_adapter/verify_cp06_portable.py \
+  experiments/oipc_cp001b_math_adversarial/corpus.json \
+  --receipt cp-oipc-001b-07b-portable-receipt.json
+\`\`\`
+
+The command verifies:
+- exact Git blob SHA-1 of the pinned CP04 corpus;
+- strict UTF-8 and JSON parsing, including duplicate JSON member rejection;
+- schema/campaign identity, policy, limits, case counts and unique IDs;
+- all 14 bounded text cases and 10 exact-factorial cases;
+- SHA-256 of exact base-10 factorial results;
+- source commit and working-tree state when Git is available.
+
+A successful portable run returns \`PASS_WITH_LIMITATIONS\`. It is independent of Wolfram and sufficient evidence for the portable structural/reference tier. It is not full Unicode 18 conformance: the receipt records the host Unicode database version and explicitly marks the complete Unicode NormalizationTest suite as not executed.
+
+## B. Native Wolfram local import (separate gate)
+
+Requirements: local Wolfram Engine / Mathematica with \`wolframscript\`; target comparison runtime Wolfram Language 15.0.1.
+
+From the MCOS repository root:
+
+\`\`\`bash
+wolframscript -file experiments/oipc_cp001b_native_adapter/wolfram_local_import.wls \
+  experiments/oipc_cp001b_math_adversarial/corpus.json \
+  cp-oipc-001b-06-wolfram-receipt.json
+\`\`\`
+
+Preserve stdout, stderr, exit code, exact Wolfram version, source commit and receipt. Accept only exit code zero and receipt \`status=PASS\`, with exact corpus pin, schema/campaign identity, counts 14/10 and unique IDs.
+
+The portable verifier does not close this native Wolfram gate. Conversely, the Wolfram gate is not required to run the portable verifier.
+
+## C. Acceptance boundaries
+
+- Portable tier: may pass without Wolfram.
+- Native Wolfram tier: remains \`NOT_EXECUTED\` until the local command above is actually run.
+- Full Unicode 18 conformance: not established by finite CP04 examples; requires execution of official Unicode 18.0.0 NormalizationTest data against each claimed normalization implementation.
+- Neither tier proves formal mathematics or exactly-once effects across SQLite and JSONL.
+- No merge, deployment, registration or runtime activation is authorized by these receipts.
