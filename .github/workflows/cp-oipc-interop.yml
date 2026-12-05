@@ -1,5 +1,7 @@
 name: CP-OIPC-001B-05 native adapter conformance
 on:
+  push:
+    branches: [experiment/cp-oipc-001b-05-mcos-native-adapter]
   pull_request:
     branches: [main]
     types: [opened, synchronize, reopened, ready_for_review]
