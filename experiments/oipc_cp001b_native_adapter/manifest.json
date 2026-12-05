@@ -1,0 +1,28 @@
+{
+  "checkpoint": "CP-OIPC-001B-05",
+  "role": "mcos_native_adapter",
+  "status": "experimental",
+  "protocol_version": "cp-oipc-001b-05/1.0.0",
+  "pins": {
+    "contract_git_blob_sha": "a8d0d3e0fe446fcf09b7e7107e6edb40a2be22aa",
+    "corpus_git_blob_sha": "04fe8c46d9088e105d829bf33b51f3be8024eb2f",
+    "unicode_normalization_corpus_sha256": "25a50d816764b04abfb4a646d3eb2b2a803284c3873d9a06757b94fe4513dde3"
+  },
+  "replay": {
+    "same_key_same_digest": "REPLAY",
+    "same_key_different_digest": "CONFLICT",
+    "in_progress_or_uncertain": "RECONCILIATION_REQUIRED",
+    "exactly_once_claim": false
+  },
+  "mapping": {
+    "normalize_name": "MathObject/Definition/ANSCo_CP04_NFC",
+    "factorial_exact": "MathObject/SimulationResult/ANSCo_CP04_FACTORIAL"
+  },
+  "activation": {
+    "network": false,
+    "api_route": false,
+    "cli_registration": false,
+    "automatic_ingestion": false,
+    "runtime_activation": false
+  }
+}

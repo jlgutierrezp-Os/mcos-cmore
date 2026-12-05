@@ -1,0 +1,177 @@
+{
+  "schema_version": "1.0.0",
+  "campaign_id": "CP-OIPC-001B-MATH-ADVERSARIAL-03",
+  "unicode_policy": {
+    "normalization": "NFC",
+    "trim_property": "Unicode White_Space",
+    "trim_codepoints": [
+      "U+0009-U+000D",
+      "U+0020",
+      "U+0085",
+      "U+00A0",
+      "U+1680",
+      "U+2000-U+200A",
+      "U+2028-U+2029",
+      "U+202F",
+      "U+205F",
+      "U+3000"
+    ],
+    "post_normalization_length_unit": "Unicode scalar values",
+    "compatibility_normalization": false
+  },
+  "limits": {
+    "raw_utf8_bytes_max": 4096,
+    "normalized_scalar_values_max": 256,
+    "factorial_n_min": 0,
+    "factorial_n_max": 2000
+  },
+  "name_cases": [
+    {
+      "test_id": "NAME-001-ascii",
+      "raw_text": "Ada",
+      "expected_status": "OK",
+      "expected_normalized": "Ada"
+    },
+    {
+      "test_id": "NAME-002-ascii-trim",
+      "raw_text": "  Ada  ",
+      "expected_status": "OK",
+      "expected_normalized": "Ada"
+    },
+    {
+      "test_id": "NAME-003-nfc-decomposed",
+      "raw_text": "é",
+      "expected_status": "OK",
+      "expected_normalized": "é"
+    },
+    {
+      "test_id": "NAME-004-nfc-precomposed",
+      "raw_text": "é",
+      "expected_status": "OK",
+      "expected_normalized": "é"
+    },
+    {
+      "test_id": "NAME-005-hangul-canonical",
+      "raw_text": "가",
+      "expected_status": "OK",
+      "expected_normalized": "가"
+    },
+    {
+      "test_id": "NAME-006-compatibility-not-folded",
+      "raw_text": "①",
+      "expected_status": "OK",
+      "expected_normalized": "①"
+    },
+    {
+      "test_id": "NAME-007-trim-nbsp",
+      "raw_text": " x ",
+      "expected_status": "OK",
+      "expected_normalized": "x"
+    },
+    {
+      "test_id": "NAME-008-trim-ideographic",
+      "raw_text": "　x　",
+      "expected_status": "OK",
+      "expected_normalized": "x"
+    },
+    {
+      "test_id": "NAME-009-whitespace-only",
+      "raw_text": "\t 　",
+      "expected_status": "EMPTY"
+    },
+    {
+      "test_id": "NAME-010-emoji-zwj",
+      "raw_text": "👨‍🍳",
+      "expected_status": "OK",
+      "expected_normalized": "👨‍🍳"
+    },
+    {
+      "test_id": "NAME-011-256-scalars",
+      "raw_text_repeat": {
+        "character": "x",
+        "count": 256
+      },
+      "expected_status": "OK",
+      "expected_normalized_repeat": {
+        "character": "x",
+        "count": 256
+      }
+    },
+    {
+      "test_id": "NAME-012-257-scalars",
+      "raw_text_repeat": {
+        "character": "x",
+        "count": 257
+      },
+      "expected_status": "NAME_TOO_LONG"
+    },
+    {
+      "test_id": "NAME-013-raw-4096-bytes",
+      "raw_text_repeat": {
+        "character": " ",
+        "count": 4096
+      },
+      "expected_status": "EMPTY"
+    },
+    {
+      "test_id": "NAME-014-raw-4097-bytes",
+      "raw_text_repeat": {
+        "character": " ",
+        "count": 4097
+      },
+      "expected_status": "RAW_TOO_LONG"
+    }
+  ],
+  "factorial_cases": [
+    {
+      "test_id": "FACT-001-zero",
+      "n": 0,
+      "expected_sha256": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b"
+    },
+    {
+      "test_id": "FACT-002-one",
+      "n": 1,
+      "expected_sha256": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b"
+    },
+    {
+      "test_id": "FACT-003-five",
+      "n": 5,
+      "expected_sha256": "2abaca4911e68fa9bfbf3482ee797fd5b9045b841fdff7253557c5fe15de6477"
+    },
+    {
+      "test_id": "FACT-004-twenty",
+      "n": 20,
+      "expected_sha256": "0f90a83d6efa0e58870635bedb7ca3eff1bdde520d4a98f83c8fec4c6b864611"
+    },
+    {
+      "test_id": "FACT-005-100",
+      "n": 100,
+      "expected_sha256": "fb1bcc25c888ffc3d1a5f56b7a32ba89b9ae39f815ffea45faa8f419b321cb81"
+    },
+    {
+      "test_id": "FACT-006-500",
+      "n": 500,
+      "expected_sha256": "8ab743a9d9beae5b6c35739a1e6729a4139e353a681671cd7ffb60573001008b"
+    },
+    {
+      "test_id": "FACT-007-1000",
+      "n": 1000,
+      "expected_sha256": "cc336cf135d690c1105664b3b859db66b940db51cd66cf891fee120584cf7873"
+    },
+    {
+      "test_id": "FACT-008-2000",
+      "n": 2000,
+      "expected_sha256": "c742f99e050ee797f7eaa5bdb1e3a0c07f24bdfcf52189832d95cb94de5a0c7a"
+    },
+    {
+      "test_id": "FACT-009-negative",
+      "n": -1,
+      "expected_status": "OUT_OF_RANGE"
+    },
+    {
+      "test_id": "FACT-010-over-max",
+      "n": 2001,
+      "expected_status": "OUT_OF_RANGE"
+    }
+  ]
+}
