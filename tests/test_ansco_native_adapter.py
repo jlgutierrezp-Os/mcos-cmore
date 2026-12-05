@@ -25,6 +25,8 @@ class ANSCoNativeAdapterTests(unittest.TestCase):
             self.assertEqual(receipt["result"]["canonical_value"], "é")
             self.assertEqual(len(adapter.store.nodes()), 1)
             self.assertEqual(adapter.store.nodes()[0]["name"], "é")
+            self.assertEqual(adapter.store.nodes()[0]["metadata"]["input_retention"], "digest_only")
+            self.assertEqual(adapter.store.nodes()[0]["metadata"]["canonicalization"], "NFC+Unicode_White_Space_trim")
 
     def test_factorial_mapping(self):
         with tempfile.TemporaryDirectory() as d:
