@@ -75,6 +75,18 @@ def normalize_name_reference(raw: bytes) -> tuple[str, str | None]:
         return "NAME_TOO_LONG", None
     return "OK", value
 
+def integer_to_decimal(value: int) -> str:
+    if type(value) is not int or value < 0:
+        raise ValueError("value must be a non-negative exact int")
+    if value == 0:
+        return "0"
+    base = 10 ** 1000
+    chunks = []
+    while value:
+        value, remainder = divmod(value, base)
+        chunks.append(remainder)
+    return str(chunks[-1]) + "".join(f"{chunk:01000d}" for chunk in reversed(chunks[:-1]))
+
 def factorial_reference(n: Any) -> tuple[str, str | None]:
     if type(n) is not int:
         return "INVALID_TYPE", None
@@ -83,7 +95,7 @@ def factorial_reference(n: Any) -> tuple[str, str | None]:
     value = 1
     for factor in range(2, n + 1):
         value *= factor
-    return "OK", str(value)
+    return "OK", integer_to_decimal(value)
 
 def git_context(start: Path) -> tuple[str | None, bool | None]:
     try:
