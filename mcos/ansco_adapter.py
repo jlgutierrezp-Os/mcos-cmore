@@ -1,7 +1,8 @@
 """Experimental native ANSCo -> MCOS adapter; local-only, opt-in, non-production."""
 from __future__ import annotations
-import base64, hashlib, json, sqlite3, uuid
+import base64, hashlib, json, sqlite3, uuid, sys
 from contextlib import closing
+from datetime import datetime, timezone
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -146,6 +147,9 @@ class ANSCoNativeAdapter:
     @staticmethod
     def _receipt(request: dict, status: str, result: dict) -> dict:
         return {
+            "receipt_schema_version": "cp-oipc-001b-05/receipt/1.0.0",
+            "executed_at_utc": datetime.now(timezone.utc).isoformat(timespec="microseconds").replace("+00:00", "Z"),
+            "runtime": {"implementation": sys.implementation.name, "version": sys.version.split()[0]},
             "protocol_version": PROTOCOL_VERSION,
             "contract_blob_sha": CONTRACT_BLOB_SHA,
             "corpus_blob_sha": CORPUS_BLOB_SHA,
