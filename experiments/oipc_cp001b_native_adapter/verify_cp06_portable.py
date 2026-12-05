@@ -6,6 +6,8 @@ from pathlib import Path
 from typing import Any
 
 EXPECTED_BLOB_SHA1 = "04fe8c46d9088e105d829bf33b51f3be8024eb2f"
+EXPECTED_CONTRACT_BLOB_SHA1 = "e9839b751dacbfb2a24c01461442e429051b3b8e"
+CONTRACT_PATH = Path(__file__).with_name("interop_conformance_contract.json")
 EXPECTED_SCHEMA = "1.0.0"
 EXPECTED_CAMPAIGN = "CP-OIPC-001B-MATH-ADVERSARIAL-03"
 EXPECTED_UCD = "18.0.0"
@@ -97,6 +99,13 @@ def validate_corpus(path: Path) -> dict[str, Any]:
     actual_blob = git_blob_sha1(raw)
     if actual_blob != EXPECTED_BLOB_SHA1:
         raise VerificationError(f"CORPUS_GIT_BLOB_MISMATCH:{actual_blob}")
+    contract_raw = CONTRACT_PATH.read_bytes()
+    contract_blob = git_blob_sha1(contract_raw)
+    if contract_blob != EXPECTED_CONTRACT_BLOB_SHA1:
+        raise VerificationError(f"CONTRACT_GIT_BLOB_MISMATCH:{contract_blob}")
+    contract = strict_json_load(CONTRACT_PATH)
+    if contract.get("contract_type") != "CP-OIPC-001B_INTEROP_CONFORMANCE_CONTRACT" or contract.get("protocol_version") != "cp-oipc-001b-05/1.0.0":
+        raise VerificationError("INTEROP_CONTRACT_IDENTITY_MISMATCH")
     data = strict_json_load(path)
     if not isinstance(data, dict):
         raise VerificationError("CORPUS_ROOT_NOT_OBJECT")
@@ -150,6 +159,7 @@ def validate_corpus(path: Path) -> dict[str, Any]:
         "wolfram_required": False,
         "wolfram_status": "NOT_RUN_NOT_REQUIRED_FOR_PORTABLE_TIER",
         "corpus_git_blob_sha1": actual_blob,
+        "conformance_contract_git_blob_sha1": contract_blob,
         "schema_version": data["schema_version"],
         "campaign_id": data["campaign_id"],
         "name_cases": {"passed": len(names), "expected": 14},
