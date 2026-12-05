@@ -1,5 +1,5 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "contract_type": "CP-OIPC-001B_INTEROP_CONFORMANCE_CONTRACT",
   "title": "CP-OIPC-001B interoperable conformance contract",
   "contract_version": "cp-oipc-001b-conformance/1.0.0",
   "protocol_version": "cp-oipc-001b-05/1.0.0",
