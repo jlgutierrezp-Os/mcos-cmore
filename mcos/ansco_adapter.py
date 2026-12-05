@@ -1,6 +1,7 @@
 """Experimental native ANSCo -> MCOS adapter; local-only, opt-in, non-production."""
 from __future__ import annotations
 import base64, hashlib, json, sqlite3, uuid
+from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -57,7 +58,7 @@ class _ReceiptLedger:
     def __init__(self, path: str | Path):
         self.path = str(path)
         Path(self.path).parent.mkdir(parents=True, exist_ok=True)
-        with sqlite3.connect(self.path) as db:
+        with closing(sqlite3.connect(self.path)) as db:
             db.execute("""CREATE TABLE IF NOT EXISTS adapter_receipts (
                 idempotency_key TEXT PRIMARY KEY,
                 request_digest TEXT NOT NULL,
@@ -66,7 +67,7 @@ class _ReceiptLedger:
             )""")
 
     def claim(self, key: str, digest: str):
-        with sqlite3.connect(self.path, timeout=30, isolation_level=None) as db:
+        with closing(sqlite3.connect(self.path, timeout=30, isolation_level=None)) as db:
             db.execute("BEGIN IMMEDIATE")
             row = db.execute("SELECT request_digest,state,result_json FROM adapter_receipts WHERE idempotency_key=?", (key,)).fetchone()
             if row:
@@ -82,13 +83,15 @@ class _ReceiptLedger:
             return "NEW", None
 
     def finish(self, key: str, result: dict):
-        with sqlite3.connect(self.path, timeout=30) as db:
+        with closing(sqlite3.connect(self.path, timeout=30)) as db:
             db.execute("UPDATE adapter_receipts SET state='SUCCEEDED', result_json=? WHERE idempotency_key=? AND state='IN_PROGRESS'",
                        (canonical_json_bytes(result).decode("utf-8"), key))
+            db.commit()
 
     def uncertain(self, key: str):
-        with sqlite3.connect(self.path, timeout=30) as db:
+        with closing(sqlite3.connect(self.path, timeout=30)) as db:
             db.execute("UPDATE adapter_receipts SET state='UNCERTAIN' WHERE idempotency_key=? AND state='IN_PROGRESS'", (key,))
+            db.commit()
 
 class ANSCoNativeAdapter:
     def __init__(self, data_dir: str | Path, ledger_path: str | Path):
