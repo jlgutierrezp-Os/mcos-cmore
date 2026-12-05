@@ -16,7 +16,10 @@
   },
   "mapping": {
     "normalize_name": "MathObject/Definition/ANSCo_CP04_NFC",
-    "factorial_exact": "MathObject/SimulationResult/ANSCo_CP04_FACTORIAL"
+    "factorial_exact": "MathObject/SimulationResult/ANSCo_CP04_FACTORIAL",
+    "input_retention": "digest_only",
+    "raw_request_payload_persisted": false,
+    "canonical_value_persisted": true
   },
   "activation": {
     "network": false,
@@ -24,5 +27,6 @@
     "cli_registration": false,
     "automatic_ingestion": false,
     "runtime_activation": false
-  }
+  },
+  "receipt_schema_version": "cp-oipc-001b-05/receipt/1.0.0"
 }
