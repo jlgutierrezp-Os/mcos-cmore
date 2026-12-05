@@ -13,7 +13,7 @@ The adapter consumes the pinned CP04 request contract locally, applies the same 
 - `normalize_name` -> `MathObject(object_type="Definition", formal_system="ANSCo_CP04_NFC")`
 - `factorial_exact` -> `MathObject(object_type="SimulationResult", formal_system="ANSCo_CP04_FACTORIAL")`
 - Both retain CP04 hashes, request digest, request ID, operation and idempotency key in metadata.
-- MCOS status remains `open`; the adapter does not infer mathematical proof or verification from successful transport.
+- MCOS status remains `open`; the adapter does not infer mathematical proof or verification from successful transport.\n\nThe raw request payload is intentionally not copied into graph metadata: `input_retention=digest_only` records this policy. The canonical value, request digest, request ID, idempotency key and CP04 pins are retained. This is a documented canonicalization boundary, not a lossless raw-input archive.
 
 ## Replay and uncertainty
 Same key + same canonical request digest returns REPLAY and does not append another JSONL node. Same key + different digest raises IDEMPOTENCY_KEY_CONFLICT. IN_PROGRESS/UNCERTAIN requires explicit reconciliation. No exactly-once distributed effect is claimed: SQLite and JSONL are separate persistence systems.
