@@ -7,7 +7,6 @@ from pathlib import Path
 from typing import Any
 from mcos.core import JsonlStore, MathObject
 from mcos.cp04_contract import normalize_name, factorial_exact, ContractError
-from mcos.cp04_contract import normalize_name, factorial_exact, ContractError
 
 PROTOCOL_VERSION = "cp-oipc-001b-05/1.0.0"
 CONTRACT_BLOB_SHA = "a8d0d3e0fe446fcf09b7e7107e6edb40a2be22aa"
