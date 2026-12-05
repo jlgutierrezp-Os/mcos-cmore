@@ -1,5 +1,6 @@
 import base64, hashlib, json, tempfile, unittest, uuid
 from pathlib import Path
+from mcos.cp04_contract import normalize_name, factorial_exact, ContractError
 from mcos.ansco_adapter import (
     ANSCoNativeAdapter, AdapterConflict, AdapterReconciliationRequired,
     PROTOCOL_VERSION, CONTRACT_BLOB_SHA, CORPUS_BLOB_SHA, canonical_json_bytes
@@ -69,6 +70,34 @@ class ANSCoNativeAdapterTests(unittest.TestCase):
             with self.assertRaises(Exception):
                 adapter.process(req)
             self.assertEqual(adapter.store.nodes(), [])
+
+
+    def test_full_cp04_shared_corpus(self):
+        corpus = json.loads((Path(__file__).parents[1] / "experiments/oipc_cp001b_math_adversarial/corpus.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(corpus["name_cases"]), 14)
+        self.assertEqual(len(corpus["factorial_cases"]), 10)
+        for case in corpus["name_cases"]:
+            raw = case.get("raw_text")
+            if "raw_text_repeat" in case:
+                spec = case["raw_text_repeat"]
+                raw = spec["character"] * spec["count"]
+            try:
+                actual = normalize_name(raw.encode("utf-8"))
+                self.assertEqual(case["expected_status"], "OK", case["test_id"])
+                expected = case.get("expected_normalized")
+                if "expected_normalized_repeat" in case:
+                    spec = case["expected_normalized_repeat"]
+                    expected = spec["character"] * spec["count"]
+                self.assertEqual(actual, expected, case["test_id"])
+            except ContractError as exc:
+                self.assertEqual(exc.code, case["expected_status"], case["test_id"])
+        for case in corpus["factorial_cases"]:
+            try:
+                actual = factorial_exact(case["n"])
+                self.assertIn("expected_sha256", case, case["test_id"])
+                self.assertEqual(hashlib.sha256(str(actual).encode("ascii")).hexdigest(), case["expected_sha256"], case["test_id"])
+            except ContractError as exc:
+                self.assertEqual(exc.code, case["expected_status"], case["test_id"])
 
     def test_bool_factorial_rejected(self):
         with tempfile.TemporaryDirectory() as d:
