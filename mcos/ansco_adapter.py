@@ -1,12 +1,12 @@
-"""Experimental native ANSCo -> MCOS adapter; local-only, opt-in, non-production."""
+""""Experimental native ANSCo -> MCOS adapter; local-only, opt-in, non-production."""
 from __future__ import annotations
 import base64, hashlib, json, sqlite3, uuid, sys
 from contextlib import closing
 from datetime import datetime, timezone
-from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 from mcos.core import JsonlStore, MathObject
+from mcos.cp04_contract import normalize_name, factorial_exact, ContractError
 from mcos.cp04_contract import normalize_name, factorial_exact, ContractError
 
 PROTOCOL_VERSION = "cp-oipc-001b-05/1.0.0"
