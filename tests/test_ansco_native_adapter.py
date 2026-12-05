@@ -37,6 +37,14 @@ class ANSCoNativeAdapterTests(unittest.TestCase):
             self.assertEqual(receipt["result"]["canonical_value"], "factorial(5) = 120")
             self.assertEqual(adapter.store.nodes()[0]["object_type"], "SimulationResult")
 
+    def test_factorial_2000_native_mapping(self):
+        with tempfile.TemporaryDirectory() as d:
+            adapter = ANSCoNativeAdapter(Path(d)/"data", Path(d)/"ledger.sqlite")
+            decimal = integer_to_decimal(factorial_exact(2000))
+            req = make_request("factorial_exact", "fact-2000", {"n":2000,"expected_decimal":decimal})
+            receipt = adapter.process(req)
+            self.assertTrue(receipt["result"]["canonical_value"].startswith("factorial(2000) = "))
+
     def test_same_key_same_request_replays_without_second_write(self):
         with tempfile.TemporaryDirectory() as d:
             adapter = ANSCoNativeAdapter(Path(d)/"data", Path(d)/"ledger.sqlite")
