@@ -32,7 +32,8 @@
   "conformance_contract": {
     "version": "cp-oipc-001b-conformance/1.0.0",
     "git_blob_sha1": "e9839b751dacbfb2a24c01461442e429051b3b8e",
-    "mirror_required": true
+    "mirror_required": true,
+    "wire_schema_git_blob_sha1": "e39e6495645181de2987c59b66919760ec210d53"
   },
   "portable_verification": {
     "tool": "experiments/oipc_cp001b_native_adapter/verify_cp06_portable.py",
