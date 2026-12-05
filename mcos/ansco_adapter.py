@@ -1,4 +1,4 @@
-""""Experimental native ANSCo -> MCOS adapter; local-only, opt-in, non-production."""
+"""Experimental native ANSCo -> MCOS adapter; local-only, opt-in, non-production."""
 from __future__ import annotations
 import base64, hashlib, json, sqlite3, uuid, sys
 from contextlib import closing
