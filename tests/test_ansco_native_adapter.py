@@ -3,7 +3,7 @@ from pathlib import Path
 from mcos.cp04_contract import normalize_name, factorial_exact, ContractError
 from mcos.ansco_adapter import (
     ANSCoNativeAdapter, AdapterConflict, AdapterReconciliationRequired,
-    PROTOCOL_VERSION, CONTRACT_BLOB_SHA, CORPUS_BLOB_SHA, canonical_json_bytes
+    PROTOCOL_VERSION, CONTRACT_BLOB_SHA, CORPUS_BLOB_SHA, canonical_json_bytes, integer_to_decimal
 )
 
 def make_request(operation="normalize_name", key="case-1", payload=None):
@@ -95,7 +95,7 @@ class ANSCoNativeAdapterTests(unittest.TestCase):
             try:
                 actual = factorial_exact(case["n"])
                 self.assertIn("expected_sha256", case, case["test_id"])
-                self.assertEqual(hashlib.sha256(str(actual).encode("ascii")).hexdigest(), case["expected_sha256"], case["test_id"])
+                self.assertEqual(hashlib.sha256(integer_to_decimal(actual).encode("ascii")).hexdigest(), case["expected_sha256"], case["test_id"])
             except ContractError as exc:
                 self.assertEqual(exc.code, case["expected_status"], case["test_id"])
 
