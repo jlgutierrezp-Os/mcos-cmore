@@ -19,6 +19,20 @@ class AdapterConflict(ValueError):
 class AdapterReconciliationRequired(RuntimeError):
     """An earlier execution is incomplete/uncertain; no automatic replay is safe."""
 
+
+def integer_to_decimal(value):
+    """Convert an exact non-negative integer without Python's global digit limit."""
+    if type(value) is not int or value < 0:
+        raise ValueError("value must be a non-negative exact int")
+    if value == 0:
+        return "0"
+    base = 10 ** 1000
+    chunks = []
+    while value:
+        value, remainder = divmod(value, base)
+        chunks.append(remainder)
+    return str(chunks[-1]) + "".join(f"{chunk:01000d}" for chunk in reversed(chunks[:-1]))
+
 def canonical_json_bytes(value: Any) -> bytes:
     return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("utf-8")
 
@@ -116,7 +130,7 @@ class ANSCoNativeAdapter:
                 if set(payload) != {"n", "expected_decimal"}:
                     raise ValueError("factorial payload shape mismatch")
                 value_int = factorial_exact(payload["n"])
-                value = str(value_int)
+                value = integer_to_decimal(value_int)
                 if payload["expected_decimal"] != value:
                     raise ValueError("factorial producer value mismatch")
                 object_type, formal_system = "SimulationResult", "ANSCo_CP04_FACTORIAL"
