@@ -41,7 +41,6 @@
     "python_minimum": "3.10",
     "dependencies": "Python standard library only",
     "status": "PASS_WITH_LIMITATIONS",
-    "ci_commit": "f09a9919a3428a4621e075013c662fe4bd5804e3",
     "python_matrix": {
       "3.10.22": {
         "unicode_database": "13.0.0",
