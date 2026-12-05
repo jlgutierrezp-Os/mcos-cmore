@@ -7,7 +7,9 @@ from typing import Any
 
 EXPECTED_BLOB_SHA1 = "04fe8c46d9088e105d829bf33b51f3be8024eb2f"
 EXPECTED_CONTRACT_BLOB_SHA1 = "e9839b751dacbfb2a24c01461442e429051b3b8e"
+EXPECTED_WIRE_SCHEMA_BLOB_SHA1 = "e39e6495645181de2987c59b66919760ec210d53"
 CONTRACT_PATH = Path(__file__).with_name("interop_conformance_contract.json")
+WIRE_SCHEMA_PATH = Path(__file__).with_name("wire.schema.json")
 EXPECTED_SCHEMA = "1.0.0"
 EXPECTED_CAMPAIGN = "CP-OIPC-001B-MATH-ADVERSARIAL-03"
 EXPECTED_UCD = "18.0.0"
@@ -118,6 +120,12 @@ def validate_corpus(path: Path) -> dict[str, Any]:
     contract = strict_json_load(CONTRACT_PATH)
     if contract.get("contract_type") != "CP-OIPC-001B_INTEROP_CONFORMANCE_CONTRACT" or contract.get("protocol_version") != "cp-oipc-001b-05/1.0.0":
         raise VerificationError("INTEROP_CONTRACT_IDENTITY_MISMATCH")
+    schema_blob = git_blob_sha1(WIRE_SCHEMA_PATH.read_bytes())
+    if schema_blob != EXPECTED_WIRE_SCHEMA_BLOB_SHA1:
+        raise VerificationError(f"WIRE_SCHEMA_GIT_BLOB_MISMATCH:{schema_blob}")
+    wire_schema = strict_json_load(WIRE_SCHEMA_PATH)
+    if wire_schema.get("$schema") != "https://json-schema.org/draft/2020-12/schema" or len(wire_schema.get("oneOf", [])) != 3:
+        raise VerificationError("WIRE_SCHEMA_DRAFT_OR_VARIANTS_MISMATCH")
     data = strict_json_load(path)
     if not isinstance(data, dict):
         raise VerificationError("CORPUS_ROOT_NOT_OBJECT")
@@ -172,6 +180,7 @@ def validate_corpus(path: Path) -> dict[str, Any]:
         "wolfram_status": "NOT_RUN_NOT_REQUIRED_FOR_PORTABLE_TIER",
         "corpus_git_blob_sha1": actual_blob,
         "conformance_contract_git_blob_sha1": contract_blob,
+        "wire_schema_git_blob_sha1": schema_blob,
         "schema_version": data["schema_version"],
         "campaign_id": data["campaign_id"],
         "name_cases": {"passed": len(names), "expected": 14},
