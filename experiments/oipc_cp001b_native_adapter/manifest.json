@@ -40,11 +40,27 @@
     "requires_wolfram": false,
     "python_minimum": "3.10",
     "dependencies": "Python standard library only",
-    "status": "CI_PENDING"
+    "status": "PASS_WITH_LIMITATIONS",
+    "ci_commit": "f09a9919a3428a4621e075013c662fe4bd5804e3",
+    "python_matrix": {
+      "3.10.22": {
+        "unicode_database": "13.0.0",
+        "result": "PASS_WITH_LIMITATIONS"
+      },
+      "3.11.18": {
+        "unicode_database": "14.0.0",
+        "result": "PASS_WITH_LIMITATIONS"
+      },
+      "3.14.10": {
+        "unicode_database": "16.0.0",
+        "result": "PASS_WITH_LIMITATIONS"
+      }
+    }
   },
   "native_wolfram": {
     "required_for_portable_tier": false,
     "local_execution_status": "NOT_EXECUTED",
     "gate": "SEPARATE"
-  }
+  },
+  "implementation_checkpoint": "CP-OIPC-001B-05"
 }
