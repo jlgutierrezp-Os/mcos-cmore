@@ -10,16 +10,16 @@ expected = <|
  "rational_sum" -> "7206826ae4526e898501033e63cb18575ecde6abd66f2a2f398ca5c28935fd48"
 |>;
 workloads = <|
- "normalize_name_nfc" :> StringTrim[StringNormalize["  e\u0301  ", "NFC"], " "],
- "factorial_2000" :> IntegerString[Factorial[2000]],
- "bigint_multiply_4096" :> IntegerString[(2^4096) (2^4096 - 1)],
- "rational_sum" :> ToString[Together[123456789/98765431 + 314159265/271828183 - 161803398/141421357], InputForm]
+ "normalize_name_nfc" -> Function[{}, StringTrim[CharacterNormalize[FromCharacterCode[{32, 32, 101, 769, 32, 32}], "NFC"]]],
+ "factorial_2000" -> Function[{}, IntegerString[Factorial[2000]]],
+ "bigint_multiply_4096" -> Function[{}, IntegerString[(2^4096) (2^4096 - 1)]],
+ "rational_sum" -> Function[{}, ToString[Together[123456789/98765431 + 314159265/271828183 - 161803398/141421357], InputForm]]
 |>;
 p95[x_List] := Sort[x][[Max[1, Ceiling[0.95 Length[x]]]]];
-runOne[name_, delayed_] := Module[{value, calcSamples, serialSamples, digest, bytes, conforms},
- Do[ReleaseHold[delayed], {warmups}];
- calcSamples = Table[First[AbsoluteTiming[ReleaseHold[delayed]]], {repeats}];
- value = ReleaseHold[delayed];
+runOne[name_, fn_] := Module[{value, calcSamples, serialSamples, digest, bytes, conforms},
+ Do[fn[], {warmups}];
+ calcSamples = Table[First[AbsoluteTiming[fn[]]], {repeats}];
+ value = fn[];
  bytes = ToCharacterCode[value, "UTF8"];
  digest = ToLowerCase[Hash[ByteArray[bytes], "SHA256", "HexString"]];
  serialSamples = Table[First[AbsoluteTiming[ExportString[<|"value" -> value|>, "RawJSON"]]], {repeats}];
