@@ -127,7 +127,9 @@ class ANSCoNativeAdapter:
         self.store = JsonlStore(data_dir)
         self.ledger = _ReceiptLedger(ledger_path)
 
-    def process(self, request: dict) -> dict:
+    def process(self, request: dict | bytes) -> dict:
+        if type(request) is bytes:
+            request = parse_request_bytes(request)
         digest = _validate_request(request)
         disposition, saved_result = self.ledger.claim(request["idempotency_key"], digest)
         if disposition == "REPLAY":
