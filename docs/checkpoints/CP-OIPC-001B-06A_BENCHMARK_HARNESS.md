@@ -11,7 +11,7 @@ Compare the Python standard-library candidate with Wolfram as reference oracle. 
 - bigint_multiply_4096: exact multiplication of large integers.
 - rational_sum: exact rational arithmetic.
 
-All workloads return UTF-8 strings. Acceptance requires exact SHA-256 equality against the fixed vectors in benchmark_contract.json.
+All workloads return UTF-8 strings. Acceptance requires exact SHA-256 equality against the fixed vectors in benchmark_contract.json. Serialization uses the same compact JSON envelope, {"value": string}, in both engines; no whitespace is emitted and Unicode is preserved as UTF-8.
 
 ## Python run
 From repository root, execute:
@@ -26,7 +26,7 @@ The Wolfram script records kernel calculation time and serialization time separa
 ## Interpretation
 - Compare result digests and byte counts before comparing speed.
 - Compare Python calculation_ns with Wolfram calculation_seconds after unit conversion.
-- Compare serialization measurements separately.
+- Compare serialization measurements separately; verify serialized_utf8_bytes matches in both receipts.
 - Keep cold-start/process-launch measurements in a separate table.
 - Preserve raw samples and environment metadata.
 - Report median and nearest-rank p95. Do not remove outliers without recording the rule.

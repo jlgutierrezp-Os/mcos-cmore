@@ -14,7 +14,8 @@
     ],
     "percentile": "nearest-rank p95",
     "result_encoding": "UTF-8",
-    "result_digest": "SHA-256 lowercase hexadecimal"
+    "result_digest": "SHA-256 lowercase hexadecimal",
+    "serialization_profile": "compact UTF-8 JSON object {\"value\":<string>}; no insignificant whitespace; preserve Unicode scalar values"
   },
   "workloads": [
     {

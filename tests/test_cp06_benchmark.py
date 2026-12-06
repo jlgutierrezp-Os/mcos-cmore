@@ -14,6 +14,7 @@ class CP06BenchmarkTests(unittest.TestCase):
                 self.assertGreaterEqual(item["calculation_ns"]["median"], 0)
                 self.assertEqual(len(item["calculation_ns"]["samples"]), 3)
                 self.assertEqual(len(item["serialization_ns"]["samples"]), 3)
+                self.assertEqual(item["serialized_utf8_bytes"], item["result_utf8_bytes"] + 12)
 
     def test_rejects_unreliable_repeat_configuration(self):
         with self.assertRaises(ValueError):

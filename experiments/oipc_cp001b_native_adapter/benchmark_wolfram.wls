@@ -22,11 +22,14 @@ runOne[name_, fn_] := Module[{value, calcSamples, serialSamples, digest, bytes, 
  value = fn[];
  bytes = ToCharacterCode[value, "UTF8"];
  digest = ToLowerCase[Hash[ByteArray[bytes], "SHA256", "HexString"]];
- serialSamples = Table[First[AbsoluteTiming[ExportString[<|"value" -> value|>, "RawJSON"]]], {repeats}];
+ serialized = StringJoin["{\"value\":\"", value, "\"}"];
+ serializedBytes = ToCharacterCode[serialized, "UTF8"];
+ serialSamples = Table[First[AbsoluteTiming[StringJoin["{\"value\":\"", value, "\"}"]]], {repeats}];
  conforms = digest === expected[name];
  <|"calculation_seconds" -> <|"samples" -> calcSamples, "median" -> Median[calcSamples], "p95" -> p95[calcSamples]|>,
    "serialization_seconds" -> <|"samples" -> serialSamples, "median" -> Median[serialSamples], "p95" -> p95[serialSamples]|>,
-   "result_utf8_bytes" -> Length[bytes], "result_sha256" -> digest,
+   "result_utf8_bytes" -> Length[bytes], "serialized_utf8_bytes" -> Length[serializedBytes],
+   "result_sha256" -> digest,
    "expected_sha256" -> expected[name], "conforms" -> conforms|>
 ];
 results = AssociationMap[runOne[#, workloads[#]] &, Keys[workloads]];

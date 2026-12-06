@@ -69,6 +69,8 @@ def run_benchmarks(*, warmups: int = 5, repeats: int = 30) -> dict:
         value = operation()
         encoded = value.encode("utf-8", errors="strict")
         digest = hashlib.sha256(encoded).hexdigest()
+        serialized_payload = json.dumps({"value": value}, ensure_ascii=False, sort_keys=True,
+                                         separators=(",", ":"), allow_nan=False).encode("utf-8")
         serialization = []
         for _ in range(repeats):
             start = time.perf_counter_ns()
@@ -82,7 +84,8 @@ def run_benchmarks(*, warmups: int = 5, repeats: int = 30) -> dict:
                                "p95": _p95(calculation), "min": min(calculation), "max": max(calculation)},
             "serialization_ns": {"samples": serialization, "median": int(statistics.median(serialization)),
                                  "p95": _p95(serialization)},
-            "result_utf8_bytes": len(encoded), "result_sha256": digest,
+            "result_utf8_bytes": len(encoded), "serialized_utf8_bytes": len(serialized_payload),
+            "result_sha256": digest,
             "expected_sha256": EXPECTED_SHA256[name], "conforms": conforms,
         }
     return {
