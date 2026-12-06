@@ -1,0 +1,66 @@
+{
+  "checkpoint": "CP-OIPC-001B-07B",
+  "role": "mcos_native_adapter",
+  "status": "experimental",
+  "protocol_version": "cp-oipc-001b-05/1.0.0",
+  "pins": {
+    "contract_git_blob_sha": "a8d0d3e0fe446fcf09b7e7107e6edb40a2be22aa",
+    "corpus_git_blob_sha": "04fe8c46d9088e105d829bf33b51f3be8024eb2f",
+    "unicode_normalization_corpus_sha256": "25a50d816764b04abfb4a646d3eb2b2a803284c3873d9a06757b94fe4513dde3"
+  },
+  "replay": {
+    "same_key_same_digest": "REPLAY",
+    "same_key_different_digest": "CONFLICT",
+    "in_progress_or_uncertain": "RECONCILIATION_REQUIRED",
+    "exactly_once_claim": false
+  },
+  "mapping": {
+    "normalize_name": "MathObject/Definition/ANSCo_CP04_NFC",
+    "factorial_exact": "MathObject/SimulationResult/ANSCo_CP04_FACTORIAL",
+    "input_retention": "digest_only",
+    "raw_request_payload_persisted": false,
+    "canonical_value_persisted": true
+  },
+  "activation": {
+    "network": false,
+    "api_route": false,
+    "cli_registration": false,
+    "automatic_ingestion": false,
+    "runtime_activation": false
+  },
+  "receipt_schema_version": "cp-oipc-001b-05/receipt/1.0.0",
+  "conformance_contract": {
+    "version": "cp-oipc-001b-conformance/1.0.0",
+    "git_blob_sha1": "e9839b751dacbfb2a24c01461442e429051b3b8e",
+    "mirror_required": true,
+    "wire_schema_git_blob_sha1": "e39e6495645181de2987c59b66919760ec210d53"
+  },
+  "portable_verification": {
+    "tool": "experiments/oipc_cp001b_native_adapter/verify_cp06_portable.py",
+    "profile": "CP-OIPC-PORTABLE-REFERENCE/1.0.0",
+    "requires_wolfram": false,
+    "python_minimum": "3.10",
+    "dependencies": "Python standard library only",
+    "status": "PASS_WITH_LIMITATIONS",
+    "python_matrix": {
+      "3.10.22": {
+        "unicode_database": "13.0.0",
+        "result": "PASS_WITH_LIMITATIONS"
+      },
+      "3.11.18": {
+        "unicode_database": "14.0.0",
+        "result": "PASS_WITH_LIMITATIONS"
+      },
+      "3.14.10": {
+        "unicode_database": "16.0.0",
+        "result": "PASS_WITH_LIMITATIONS"
+      }
+    }
+  },
+  "native_wolfram": {
+    "required_for_portable_tier": false,
+    "local_execution_status": "NOT_EXECUTED",
+    "gate": "SEPARATE"
+  },
+  "implementation_checkpoint": "CP-OIPC-001B-05"
+}

@@ -1,0 +1,77 @@
+{
+  "contract_type": "CP-OIPC-001B_INTEROP_CONFORMANCE_CONTRACT",
+  "title": "CP-OIPC-001B interoperable conformance contract",
+  "contract_version": "cp-oipc-001b-conformance/1.0.0",
+  "protocol_version": "cp-oipc-001b-05/1.0.0",
+  "status": "experimental",
+  "normative_inputs": {
+    "cp04_contract_git_blob_sha1": "a8d0d3e0fe446fcf09b7e7107e6edb40a2be22aa",
+    "cp04_corpus_git_blob_sha1": "04fe8c46d9088e105d829bf33b51f3be8024eb2f",
+    "unicode_normalization_test_18_sha256": "25a50d816764b04abfb4a646d3eb2b2a803284c3873d9a06757b94fe4513dde3",
+    "unicode_version": "18.0.0"
+  },
+  "wire_contract": {
+    "encoding": "UTF-8",
+    "media_type": "application/json",
+    "object_member_names": "ASCII",
+    "duplicate_member_names": "reject",
+    "floating_point_numbers": "forbidden",
+    "integers": "exact; use decimal strings for values outside interoperable safe-integer range",
+    "unicode_normalization_of_envelope_strings": "none; preserve exact scalar sequence",
+    "canonical_digest_profile": {
+      "name": "CP-OIPC-JCS-RESTRICTED-1",
+      "basis": "RFC 8785 JSON Canonicalization Scheme restricted profile",
+      "allowed_values": ["null", "boolean", "string", "safe_integer", "array", "object"],
+      "object_member_names": "ASCII only",
+      "sort_order": "lexicographic ASCII",
+      "serialization": "UTF-8 JSON; no insignificant whitespace; no NaN or Infinity",
+      "string_normalization": "none",
+      "digest": "SHA-256 lowercase hexadecimal",
+      "note": "Not a claim of full RFC 8785 conformance. Cross-language vectors are required before broadening the value domain."
+    }
+  },
+  "operations": {
+    "normalize_name": {
+      "input": "raw UTF-8 bytes transported as Base64",
+      "algorithm": ["reject raw byte length greater than 4096", "decode UTF-8 strictly", "normalize to NFC; never NFKC", "trim only the explicit Unicode White_Space code point set pinned by CP04", "reject empty result", "count Unicode scalar values after normalization and trimming", "reject count greater than 256"],
+      "success": {"type": "Unicode scalar sequence", "status": "OK"},
+      "errors": ["INVALID_TYPE", "RAW_TOO_LONG", "INVALID_UTF8", "EMPTY", "NAME_TOO_LONG"]
+    },
+    "factorial_exact": {
+      "input": "exact integer n",
+      "domain": {"minimum": 0, "maximum": 2000, "inclusive": true},
+      "algorithm": "exact integer factorial; no floating-point intermediate",
+      "wire_result": "base-10 ASCII decimal string",
+      "digest": "SHA-256 of the ASCII decimal result",
+      "errors": ["INVALID_TYPE", "OUT_OF_RANGE"]
+    }
+  },
+  "native_mapping": {
+    "ansco": {"role": "producer and typed request representation", "name_input": "bytes", "factorial_input": "exact integer", "request_id": "UUID", "idempotency_key": "opaque non-empty string, maximum 255 characters"},
+    "mcos": {
+      "role": "consumer, native MathObject mapping and durable receipt",
+      "normalize_name": "MathObject(object_type=Definition, formal_system=ANSCo_CP04_NFC)",
+      "factorial_exact": "MathObject(object_type=SimulationResult, formal_system=ANSCo_CP04_FACTORIAL)",
+      "mathematical_status": "open; successful transport does not imply proof or verification",
+      "raw_request_retention": "digest_only; canonical value and request identity retained"
+    },
+    "wolfram": {"role": "optional native-runtime import and semantic cross-check", "native_types": "preserve Wolfram exact integers, strings and associations", "activation": false}
+  },
+  "idempotency": {
+    "same_key_same_digest_completed": "REPLAY; no second append",
+    "same_key_different_digest": "CONFLICT",
+    "in_progress_or_uncertain": "RECONCILIATION_REQUIRED; fail closed",
+    "cross_store_exactly_once": false,
+    "reason": "SQLite receipt ledger and JSONL graph are separate persistence systems"
+  },
+  "validation_tiers": {
+    "portable_structural": {"requires_wolfram": false, "checks": ["Git blob identity", "strict JSON parse", "duplicate member rejection", "contract fields", "case counts", "unique case IDs"]},
+    "portable_reference_semantics": {"requires_wolfram": false, "checks": ["CP04 corpus examples", "host Unicode NFC examples", "explicit whitespace policy", "scalar bounds", "exact factorial values and digests"], "limitation": "A finite CP04 corpus is not the full Unicode NormalizationTest conformance suite."},
+    "native_wolfram": {"requires_wolfram": true, "checks": ["local filesystem RawJSON import", "native Wolfram version and runtime receipt"], "independent": false}
+  },
+  "acceptance": {
+    "portable_pass_does_not_close_native_wolfram_gate": true,
+    "full_unicode_18_conformance_requires_official_normalization_test_18_data": true,
+    "no_merge_or_activation": true
+  }
+}
