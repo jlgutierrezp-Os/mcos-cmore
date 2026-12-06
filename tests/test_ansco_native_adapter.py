@@ -146,5 +146,13 @@ class ANSCoNativeAdapterTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 adapter.process(req)
 
+    def test_adapter_accepts_strict_wire_bytes_at_boundary(self):
+        with tempfile.TemporaryDirectory() as d:
+            adapter = ANSCoNativeAdapter(Path(d) / "data", Path(d) / "ledger.sqlite")
+            request = make_request()
+            receipt = adapter.process(canonical_json_bytes(request))
+            self.assertEqual(receipt["status"], "APPLIED")
+            self.assertEqual(receipt["request_digest"], request["request_digest"])
+
 if __name__ == "__main__":
     unittest.main()
