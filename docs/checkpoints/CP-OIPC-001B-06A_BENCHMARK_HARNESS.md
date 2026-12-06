@@ -27,6 +27,7 @@ The Wolfram script records kernel calculation time and serialization time separa
 - Compare result digests and byte counts before comparing speed.
 - Compare Python calculation_ns with Wolfram calculation_seconds after unit conversion.
 - Compare serialization measurements separately; verify serialized_utf8_bytes matches in both receipts.
+- Compare in-process response time (calculation + compact JSON encoding) separately; it excludes process startup and transport.
 - Keep cold-start/process-launch measurements in a separate table.
 - Preserve raw samples and environment metadata.
 - Report median and nearest-rank p95. Do not remove outliers without recording the rule.

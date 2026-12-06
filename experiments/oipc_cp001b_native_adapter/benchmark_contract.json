@@ -10,12 +10,14 @@
     "timer_python": "time.perf_counter_ns",
     "timing_domains": [
       "calculation",
-      "serialization"
+      "serialization",
+      "in_process_response"
     ],
     "percentile": "nearest-rank p95",
     "result_encoding": "UTF-8",
     "result_digest": "SHA-256 lowercase hexadecimal",
-    "serialization_profile": "compact UTF-8 JSON object {\"value\":<string>}; no insignificant whitespace; preserve Unicode scalar values"
+    "serialization_profile": "compact UTF-8 JSON object {\"value\":<string>}; no insignificant whitespace; preserve Unicode scalar values",
+    "in_process_response": "operation evaluation plus compact UTF-8 JSON envelope; excludes process startup and transport"
   },
   "workloads": [
     {

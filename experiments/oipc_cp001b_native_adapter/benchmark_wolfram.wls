@@ -25,9 +25,11 @@ runOne[name_, fn_] := Module[{value, calcSamples, serialSamples, digest, bytes, 
  serialized = StringJoin["{\"value\":\"", value, "\"}"];
  serializedBytes = ToCharacterCode[serialized, "UTF8"];
  serialSamples = Table[First[AbsoluteTiming[StringJoin["{\"value\":\"", value, "\"}"]]], {repeats}];
+ responseSamples = Table[First[AbsoluteTiming[responseValue = fn[]; StringJoin["{\"value\":\"", responseValue, "\"}"]]], {repeats}];
  conforms = digest === expected[name];
  <|"calculation_seconds" -> <|"samples" -> calcSamples, "median" -> Median[calcSamples], "p95" -> p95[calcSamples]|>,
    "serialization_seconds" -> <|"samples" -> serialSamples, "median" -> Median[serialSamples], "p95" -> p95[serialSamples]|>,
+   "response_seconds" -> <|"samples" -> responseSamples, "median" -> Median[responseSamples], "p95" -> p95[responseSamples]|>,
    "result_utf8_bytes" -> Length[bytes], "serialized_utf8_bytes" -> Length[serializedBytes],
    "result_sha256" -> digest,
    "expected_sha256" -> expected[name], "conforms" -> conforms|>
