@@ -39,6 +39,13 @@ class PortableCP06Tests(unittest.TestCase):
             self.assertEqual(data["status"], "FAIL")
             self.assertTrue(data["reason"].startswith("CORPUS_GIT_BLOB_MISMATCH:"))
 
+    def test_strict_wire_parser_rejects_duplicate_float_and_unsafe_values(self):
+        from experiments.oipc_cp001b_native_adapter.strict_wire import strict_json_loads, StrictWireError
+        for raw in (b'{"a":1,"a":2}', b'{"a":1.5}', b'{"a":NaN}', b'{"a":9007199254740992}', b'{"\\xc3\\xa9":1}'):
+            with self.subTest(raw=raw):
+                with self.assertRaises((StrictWireError, ValueError)):
+                    strict_json_loads(raw)
+
 
 if __name__ == "__main__":
     unittest.main()
