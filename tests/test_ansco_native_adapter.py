@@ -3,7 +3,8 @@ from pathlib import Path
 from mcos.cp04_contract import normalize_name, factorial_exact, ContractError
 from mcos.ansco_adapter import (
     ANSCoNativeAdapter, AdapterConflict, AdapterReconciliationRequired,
-    PROTOCOL_VERSION, CONTRACT_BLOB_SHA, CORPUS_BLOB_SHA, canonical_json_bytes, integer_to_decimal
+    PROTOCOL_VERSION, CONTRACT_BLOB_SHA, CORPUS_BLOB_SHA, canonical_json_bytes, integer_to_decimal,
+    parse_request_bytes, _ReceiptLedger
 )
 
 def make_request(operation="normalize_name", key="case-1", payload=None):
@@ -114,6 +115,24 @@ class ANSCoNativeAdapterTests(unittest.TestCase):
             with self.assertRaises(Exception):
                 adapter.process(req)
             self.assertEqual(adapter.store.nodes(), [])
+
+    def test_strict_wire_request_parser_and_ambiguity_rejection(self):
+        request = make_request()
+        self.assertEqual(parse_request_bytes(canonical_json_bytes(request)), request)
+        for raw in (b'{"a":1,"a":2}', b'{"a":1.25}', b'{"a":NaN}', b'{"a":9007199254740992}'):
+            with self.subTest(raw=raw):
+                with self.assertRaises(ValueError):
+                    parse_request_bytes(raw)
+
+    def test_interrupted_claim_fails_closed_and_requires_reconciliation(self):
+        with tempfile.TemporaryDirectory() as d:
+            ledger = _ReceiptLedger(Path(d) / "ledger.sqlite")
+            self.assertEqual(ledger.claim("interrupted", "a" * 64)[0], "NEW")
+            with self.assertRaises(AdapterReconciliationRequired):
+                ledger.claim("interrupted", "a" * 64)
+            with self.assertRaises(AdapterReconciliationRequired):
+                ledger.finish("missing", {"result": "not-claimed"})
+
 
 if __name__ == "__main__":
     unittest.main()
