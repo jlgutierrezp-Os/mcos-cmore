@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 from mcos.core import JsonlStore, MathObject
 from mcos.cp04_contract import normalize_name, factorial_exact, ContractError
+from experiments.oipc_cp001b_native_adapter.strict_wire import canonical_json_bytes, strict_json_loads
 
 PROTOCOL_VERSION = "cp-oipc-001b-05/1.0.0"
 CONTRACT_BLOB_SHA = "a8d0d3e0fe446fcf09b7e7107e6edb40a2be22aa"
@@ -32,8 +33,12 @@ def integer_to_decimal(value):
         chunks.append(remainder)
     return str(chunks[-1]) + "".join(f"{chunk:01000d}" for chunk in reversed(chunks[:-1]))
 
-def canonical_json_bytes(value: Any) -> bytes:
-    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("utf-8")
+def parse_request_bytes(raw: bytes) -> dict:
+    """Parse a request with duplicate-key and restricted-number rejection."""
+    value = strict_json_loads(raw)
+    if not isinstance(value, dict):
+        raise ValueError("request root must be an object")
+    return value
 
 def _digest(value: Any) -> str:
     return hashlib.sha256(canonical_json_bytes(value)).hexdigest()
@@ -47,13 +52,19 @@ def _validate_request(request: Any) -> str:
         raise ValueError("unsupported protocol version")
     if request["contract_blob_sha"] != CONTRACT_BLOB_SHA or request["corpus_blob_sha"] != CORPUS_BLOB_SHA:
         raise ValueError("CP04 pin mismatch")
+    if not isinstance(request["request_id"], str):
+        raise ValueError("request_id must be UUID")
     try:
-        uuid.UUID(request["request_id"])
-    except Exception as exc:
+        parsed_id = uuid.UUID(request["request_id"])
+    except (ValueError, AttributeError) as exc:
         raise ValueError("request_id must be UUID") from exc
+    if parsed_id.version not in range(1, 9) or parsed_id.variant != uuid.RFC_4122:
+        raise ValueError("request_id must use an RFC 4122 UUID variant and supported version")
     key = request["idempotency_key"]
     if not isinstance(key, str) or not key.strip() or len(key) > 255:
         raise ValueError("invalid idempotency_key")
+    if type(request["request_digest"]) is not str or len(request["request_digest"]) != 64 or any(ch not in "0123456789abcdef" for ch in request["request_digest"]):
+        raise ValueError("request_digest must be lowercase SHA-256 hex")
     if request["operation"] not in {"normalize_name", "factorial_exact"} or not isinstance(request["payload"], dict):
         raise ValueError("unsupported operation or payload")
     expected = _digest({
@@ -97,10 +108,14 @@ class _ReceiptLedger:
             return "NEW", None
 
     def finish(self, key: str, result: dict):
-        with closing(sqlite3.connect(self.path, timeout=30)) as db:
-            db.execute("UPDATE adapter_receipts SET state='SUCCEEDED', result_json=? WHERE idempotency_key=? AND state='IN_PROGRESS'",
-                       (canonical_json_bytes(result).decode("utf-8"), key))
-            db.commit()
+        with closing(sqlite3.connect(self.path, timeout=30, isolation_level=None)) as db:
+            db.execute("BEGIN IMMEDIATE")
+            cursor = db.execute("UPDATE adapter_receipts SET state='SUCCEEDED', result_json=? WHERE idempotency_key=? AND state='IN_PROGRESS'",
+                                (canonical_json_bytes(result).decode("utf-8"), key))
+            if cursor.rowcount != 1:
+                db.execute("ROLLBACK")
+                raise AdapterReconciliationRequired("LEDGER_FINISH_STATE_MISMATCH")
+            db.execute("COMMIT")
 
     def uncertain(self, key: str):
         with closing(sqlite3.connect(self.path, timeout=30)) as db:
