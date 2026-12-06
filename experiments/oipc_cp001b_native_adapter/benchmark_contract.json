@@ -1,0 +1,67 @@
+{
+  "schema_version": "1.0.0",
+  "checkpoint": "CP-OIPC-001B-06A",
+  "profile": "CP-OIPC-LOCAL-BENCHMARK/1.0.0",
+  "policy": {
+    "runtime_dependencies": [],
+    "warmups_default": 5,
+    "repeats_default": 30,
+    "minimum_repeats": 3,
+    "timer_python": "time.perf_counter_ns",
+    "timing_domains": [
+      "calculation",
+      "serialization"
+    ],
+    "percentile": "nearest-rank p95",
+    "result_encoding": "UTF-8",
+    "result_digest": "SHA-256 lowercase hexadecimal"
+  },
+  "workloads": [
+    {
+      "id": "normalize_name_nfc",
+      "domain": "unicode",
+      "input": "two ASCII spaces + U+0065 U+0301 + two ASCII spaces",
+      "expected_result": "U+00E9",
+      "expected_utf8_bytes": 2,
+      "expected_sha256": "4a99557e4033c3539de2eb65472017cad5f9557f7a0625a09f1c3f6e2ba69c4c"
+    },
+    {
+      "id": "factorial_2000",
+      "domain": "exact_integer",
+      "input": "2000!",
+      "expected_utf8_bytes": 5736,
+      "expected_sha256": "c742f99e050ee797f7eaa5bdb1e3a0c07f24bdfcf52189832d95cb94de5a0c7a"
+    },
+    {
+      "id": "bigint_multiply_4096",
+      "domain": "exact_integer",
+      "input": "(2^4096) * (2^4096 - 1)",
+      "expected_utf8_bytes": 2467,
+      "expected_sha256": "e1815bf67714c167a2272b20c80ce925eb65a66f25795974b23a5e996dc81b1c"
+    },
+    {
+      "id": "rational_sum",
+      "domain": "exact_rational",
+      "input": "123456789/98765431 + 314159265/271828183 - 161803398/141421357",
+      "expected_result": "435456732525189447157860/345161033293231214980151",
+      "expected_utf8_bytes": 49,
+      "expected_sha256": "7206826ae4526e898501033e63cb18575ecde6abd66f2a2f398ca5c28935fd48"
+    }
+  ],
+  "acceptance": {
+    "exact_result_digest_match_required": true,
+    "compare_calculation_and_serialization_separately": true,
+    "cold_and_warm_runs_must_be_labelled_separately": true,
+    "wolfram_reference_must_record_version_and_kernel_timing": true,
+    "no_dependency_added": true,
+    "cp04_pins_unchanged": true,
+    "no_merge_or_production_activation": true
+  },
+  "non_goals": [
+    "full Unicode 18 conformance",
+    "formal proof",
+    "network transport",
+    "distributed exactly-once effects",
+    "production promotion"
+  ]
+}
