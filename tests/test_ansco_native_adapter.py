@@ -134,5 +134,17 @@ class ANSCoNativeAdapterTests(unittest.TestCase):
                 ledger.finish("missing", {"result": "not-claimed"})
 
 
+    def test_request_uuid_variant_and_version_are_enforced(self):
+        with tempfile.TemporaryDirectory() as d:
+            adapter = ANSCoNativeAdapter(Path(d) / "data", Path(d) / "ledger.sqlite")
+            req = make_request()
+            req["request_id"] = "00000000-0000-0000-0000-000000000000"
+            req["request_digest"] = hashlib.sha256(canonical_json_bytes({
+                "protocol_version": PROTOCOL_VERSION, "contract_blob_sha": CONTRACT_BLOB_SHA,
+                "corpus_blob_sha": CORPUS_BLOB_SHA, "operation": req["operation"], "payload": req["payload"]
+            })).hexdigest()
+            with self.assertRaises(ValueError):
+                adapter.process(req)
+
 if __name__ == "__main__":
     unittest.main()
