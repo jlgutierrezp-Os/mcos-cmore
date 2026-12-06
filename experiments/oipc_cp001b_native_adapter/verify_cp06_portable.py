@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse, hashlib, json, os, platform, subprocess, sys, unicodedata
 from pathlib import Path
 from typing import Any
+from experiments.oipc_cp001b_native_adapter.strict_wire import strict_json_loads
 
 EXPECTED_BLOB_SHA1 = "04fe8c46d9088e105d829bf33b51f3be8024eb2f"
 EXPECTED_CONTRACT_BLOB_SHA1 = "e9839b751dacbfb2a24c01461442e429051b3b8e"
@@ -27,7 +28,7 @@ def _unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     return result
 
 def strict_json_load(path: Path) -> Any:
-    return json.loads(path.read_bytes().decode("utf-8", errors="strict"), object_pairs_hook=_unique_object)
+    return strict_json_loads(path.read_bytes())
 
 def git_blob_sha1(raw: bytes) -> str:
     return hashlib.sha1(f"blob {len(raw)}\0".encode("ascii") + raw).hexdigest()
